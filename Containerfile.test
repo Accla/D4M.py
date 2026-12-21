@@ -35,7 +35,7 @@ COPY --from=graphblas-builder /opt/suitesparse-graphblas /opt/suitesparse-graphb
 
 WORKDIR /workspace
 
-COPY requirements-test.txt setup.py README.md MANIFEST.in ./
+COPY .coveragerc requirements-test.txt setup.py README.md MANIFEST.in ./
 COPY D4M ./D4M
 COPY test ./test
 
