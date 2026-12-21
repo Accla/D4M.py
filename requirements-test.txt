@@ -1,0 +1,7 @@
+numpy
+scipy
+pytest
+pytest-cov>=6.3
+matplotlib
+py4j
+python-graphblas

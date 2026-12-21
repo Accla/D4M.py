@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Container tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build test image
+        run: docker build --file Containerfile.test --tag d4m-test .
+
+      - name: Run tests
+        run: |
+          printf '## Python code coverage\n\n' >> "$GITHUB_STEP_SUMMARY"
+          docker run --rm \
+            --mount "type=bind,source=$GITHUB_STEP_SUMMARY,target=/tmp/coverage-summary.md" \
+            --env PYTEST_ADDOPTS=--cov-report=markdown-append:/tmp/coverage-summary.md \
+            d4m-test
