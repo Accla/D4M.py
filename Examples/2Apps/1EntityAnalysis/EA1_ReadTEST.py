@@ -1,4 +1,5 @@
 from D4M.assoc import *
+from D4M.plot import spy
 from D4M.util import catstr
 
 # Read CSV file (take ~1 minute)
@@ -18,7 +19,7 @@ typeEntity = catstr(rowType, entity, separator='|')
 E = Assoc(doc, typeEntity, position)
 E[0, :].printfull()  # Show first row in tabular form
 print(E)  # show structure
-E.transpose().spy()  # Plot the transpose
+spy(E.transpose())  # Plot the transpose
 
 # Write to a csv file
 writecsv(E, 'E.csv')

@@ -1,4 +1,5 @@
 from D4M.assoc import *
+from D4M.plot import spy
 from D4M.util import startswith
 
 # Compute graphs from entity edge data
@@ -25,7 +26,7 @@ A[p, x].printfull()
 p0 = 'PERSON|john kennedy,'  # Pick a person
 
 p1 = (A[p, p0] + A[p0, p]).row  # Get neighbors of x
-A[p1, p1].spy()  # Plot neighborhood
+spy(A[p1, p1])  # Plot neighborhood
 
 p2 = (A[p1, p1] - (A[p, p0] + A[p0, p])).row  # Get triangles of x
 (A[p2, p2] > 1).printfull()  # Show popular triangles

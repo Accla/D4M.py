@@ -1,7 +1,6 @@
 # Import packages
 from scipy import io, sparse
 import numpy as np
-import matplotlib.pyplot as plt
 import csv
 import shutil
 import warnings
@@ -954,11 +953,8 @@ class Assoc:
             self_adj_sub,
             aggregate="unique",
         )
-        print(subarray)
         subarray = subarray.condense()
-        print(subarray)
         subarray = subarray.deepcondense()
-        print(subarray)
         return subarray
 
     def size(self) -> Tuple[int, int]:
@@ -1184,34 +1180,6 @@ class Assoc:
             )
 
         return None
-
-    def spy(self, rename_axes: bool = False, **pyplot_spy_kwargs) -> plt.Line2D:
-        """Print spy plot of self.adj"""
-
-        def bounded_interpolator(x, min_point, max_point):
-            x0, y0 = min_point
-            x1, y1 = max_point
-            return min(max(((y1 - y0) / (x1 - x0)) * (x - x0) + y0, y0), y1)
-
-        marker_size = bounded_interpolator(
-            max(len(self.row), len(self.col)), (1000, 0.1), (1, 3)
-        )
-
-        assoc_spy = plt.spy(
-            _sparse.to_scipy(self.adj), markersize=marker_size, aspect="auto", **pyplot_spy_kwargs
-        )
-
-        if rename_axes:
-            row_font_size = bounded_interpolator(len(self.row), (1000, 0.1), (1, 10))
-            col_font_size = bounded_interpolator(len(self.col), (1000, 0.1), (1, 10))
-
-            plt.xticks(
-                range(len(self.row)), self.row, fontsize=row_font_size, rotation=45
-            )
-            plt.yticks(range(len(self.col)), self.col, fontsize=col_font_size)
-
-        plt.show()
-        return assoc_spy
 
     def copy(self) -> "Assoc":
         """Create a shallow copy of self."""
