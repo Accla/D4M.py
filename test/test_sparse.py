@@ -19,11 +19,13 @@ def assert_matrix_equal(actual, expected):
 
 
 def test_backend_metadata_and_matrix_type():
+    """Verify that the selected backend is supported and exposes the matrix type."""
     assert sparse.selected_splinalg_library in sparse.supported_splinalg_libraries
     assert isinstance(matrix([[1]]), sparse.Sparse_Matrix)
 
 
 def test_init():
+    """Verify that initialization from dense input preserves shape and values."""
     if IS_GRAPHBLAS:
         pytest.xfail("GraphBLAS init does not currently accept dense array-like input")
 
@@ -35,6 +37,7 @@ def test_init():
 
 @pytest.mark.parametrize("shape,dtype", [(None, None), ((3, 4), float)])
 def test_from_coo(shape, dtype):
+    """Verify COO construction with inferred or explicit shape and dtype."""
     actual = sparse.from_coo(
         np.array([1, 0]),
         np.array([2, 1]),
@@ -57,6 +60,7 @@ def test_from_coo(shape, dtype):
 
 
 def test_from_dense_honors_missing_value_and_dtype():
+    """Verify that dense conversion skips the missing value and honors the dtype."""
     actual = sparse.from_dense(
         np.array([[1, -1], [-1, 2]]), missing_value=-1, dtype=float
     )
@@ -67,6 +71,7 @@ def test_from_dense_honors_missing_value_and_dtype():
 
 
 def test_empty():
+    """Verify that an empty sparse matrix has shape (0, 0) and no entries."""
     actual = sparse.empty()
 
     assert sparse.get_shape(actual) == (0, 0)
@@ -75,6 +80,7 @@ def test_empty():
 
 
 def test_astype():
+    """Verify that casting changes the dtype without changing matrix values."""
     actual = sparse.astype(matrix([[1, 0], [0, 2]]), float)
 
     assert_matrix_equal(actual, [[1.0, 0.0], [0.0, 2.0]])
@@ -86,6 +92,7 @@ def test_astype():
     [(sparse.to_coo, "coo"), (sparse.to_csr, "csr"), (sparse.to_csc, "csc")],
 )
 def test_format_conversions_and_copy_semantics(converter, scipy_format):
+    """Verify that format conversions preserve values and honor copy requests."""
     original = matrix([[1, 0], [0, 2]])
     converted = converter(original, copy=True)
 
@@ -97,6 +104,7 @@ def test_format_conversions_and_copy_semantics(converter, scipy_format):
 
 
 def test_is_coo_format():
+    """Verify that COO is recognized and SciPy CSR is rejected."""
     actual = matrix([[1]])
 
     assert sparse.is_coo_format(actual)
@@ -105,12 +113,14 @@ def test_is_coo_format():
 
 
 def test_to_scipy():
+    """Verify that conversion to SciPy preserves matrix values."""
     actual = sparse.to_scipy(matrix([[1, 0], [0, 2]]))
 
     np.testing.assert_array_equal(actual.toarray(), [[1, 0], [0, 2]])
 
 
 def test_sum_duplicates_returns_none():
+    """Verify that summing duplicates returns None on an already unique matrix."""
     actual = matrix([[1]])
 
     assert sparse.sum_duplicates(actual) is None
@@ -118,6 +128,7 @@ def test_sum_duplicates_returns_none():
 
 
 def test_eliminate_zeros_returns_none():
+    """Verify that zero elimination returns None and follows backend storage rules."""
     actual = sparse.from_coo([0, 1], [0, 1], [1, 0], shape=(2, 2))
 
     assert sparse.eliminate_zeros(actual) is None
@@ -126,6 +137,7 @@ def test_eliminate_zeros_returns_none():
 
 
 def test_copy_returns_independent_matrix():
+    """Verify that copying returns a distinct matrix with the same values."""
     original = matrix([[1, 0], [0, 2]])
     actual = sparse.copy(original)
 
@@ -142,6 +154,7 @@ def test_copy_returns_independent_matrix():
     ],
 )
 def test_algebra(operation, expected):
+    """Verify results and default SciPy formats for the sparse algebra operations."""
     left = matrix([[1, 2], [3, 4]])
     right = matrix([[5, 0], [0, 8]])
 
@@ -156,6 +169,7 @@ def test_algebra(operation, expected):
 
 @pytest.mark.parametrize("operation", [sparse.add, sparse.matmul, sparse.ewise_mult])
 def test_algebra_convert_to_coo_false(operation):
+    """Verify result shape and SciPy add and matmul formats without COO conversion."""
     left = matrix([[1, 2], [3, 4]])
     right = matrix([[5, 0], [0, 8]])
 
@@ -167,6 +181,7 @@ def test_algebra_convert_to_coo_false(operation):
 
 
 def test_nnz():
+    """Verify that the sparse entry count excludes an unstored zero."""
     assert sparse.nnz(matrix([[1, 0], [2, 3]])) == 3
 
 
@@ -175,6 +190,7 @@ def test_nnz():
     [(None, 10), (0, [4, 6]), (1, [3, 7])],
 )
 def test_sparse_sum(dimension, expected):
+    """Verify whole-matrix, column-wise, and row-wise sums."""
     if IS_GRAPHBLAS:
         pytest.xfail("GraphBLAS sparse_sum uses APIs removed by the current dependency")
 
@@ -187,6 +203,7 @@ def test_sparse_sum(dimension, expected):
 
 
 def test_logical_copy_semantics():
+    """Verify that logical conversion maps nonzero values to one on a copy."""
     original = matrix([[2, 0], [0, 3]])
     actual = sparse.logical(original, copy=True)
 
@@ -195,6 +212,7 @@ def test_logical_copy_semantics():
 
 
 def test_transpose_copy_semantics():
+    """Verify that transposing a copy swaps rows and columns without mutating the input."""
     original = matrix([[1, 2], [0, 3]])
     actual = sparse.transpose(original, copy=True)
 
@@ -203,6 +221,7 @@ def test_transpose_copy_semantics():
 
 
 def test_coo_canonicalize_copy_semantics():
+    """Verify that COO canonicalization returns a distinct copy with equal values."""
     original = matrix([[1, 0], [0, 2]])
     actual = sparse.coo_canonicalize(original, copy=True)
 
@@ -214,6 +233,7 @@ def test_coo_canonicalize_copy_semantics():
 
 
 def test_sparse_equal_value_shape_and_tolerance():
+    """Verify that sparse equality checks shape and compares values within tolerance."""
     actual = matrix([[1.0, 0.0], [0.0, 2.0]])
 
     assert sparse.sparse_equal(actual, matrix([[1.0, 0.0], [0.0, 2.0]]))
@@ -223,6 +243,7 @@ def test_sparse_equal_value_shape_and_tolerance():
 
 
 def test_get_data_dtype_and_shape():
+    """Verify that the accessors report the stored values, dtype, and shape."""
     actual = sparse.from_coo([1, 0], [0, 1], [3, 2], shape=(2, 3), dtype=float)
 
     np.testing.assert_array_equal(sparse.get_data(actual), [2.0, 3.0])
@@ -231,6 +252,7 @@ def test_get_data_dtype_and_shape():
 
 
 def test_get_coo_params_order_and_canonicalization():
+    """Verify that COO extraction returns canonical row, column, and data arrays."""
     actual = sparse.from_coo([1, 0], [0, 1], [3, 2], shape=(2, 2))
 
     row, col, data = sparse.get_coo_params(actual)
@@ -241,6 +263,7 @@ def test_get_coo_params_order_and_canonicalization():
 
 
 def test_get_csr_params_order():
+    """Verify that CSR extraction returns row-grouped data, column indices, and row pointers."""
     actual = matrix([[1, 0, 2], [0, 3, 0]])
 
     data, indices, indptr = sparse.get_csr_params(actual)
@@ -251,6 +274,7 @@ def test_get_csr_params_order():
 
 
 def test_get_csc_params_order():
+    """Verify that CSC extraction returns column-grouped data, row indices, and column pointers."""
     actual = matrix([[1, 0, 2], [0, 3, 0]])
 
     data, indices, indptr = sparse.get_csc_params(actual)
@@ -268,12 +292,14 @@ def test_get_csc_params_order():
     ],
 )
 def test_boolean_selection(selector, selection, expected):
+    """Verify that boolean masks select the expected rows or columns."""
     actual = selector(matrix([[1, 2], [3, 4], [5, 6]]), selection)
 
     assert_matrix_equal(actual, expected)
 
 
 def test_getvalue_present_and_missing():
+    """Verify that lookup returns stored values and the backend's missing-entry value."""
     actual = matrix([[1, 0], [0, 2]])
 
     assert sparse.getvalue(actual, 1, 1) == 2
@@ -281,6 +307,7 @@ def test_getvalue_present_and_missing():
 
 
 def test_update_data():
+    """Verify that replacing stored values preserves their positions and CSR format."""
     if IS_GRAPHBLAS:
         pytest.xfail("GraphBLAS update_data currently misorders COO values and indices")
 
