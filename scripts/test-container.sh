@@ -16,4 +16,4 @@ exec "$container_runtime" run --rm \
     --workdir /workspace \
     --env "D4M_SPARSE_BACKEND=${D4M_SPARSE_BACKEND:-scipy.sparse}" \
     "$image" \
-    python -m pytest "$@"
+    python -m pytest --cov=D4M --cov-report=term "$@"

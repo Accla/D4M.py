@@ -153,3 +153,7 @@ scripts/test-container.sh test/test_util.py test/test_assoc.py test/test_sparse.
 ```
 The default backend is SciPy. Set `D4M_SPARSE_BACKEND=python-graphblas` to run
 the experimental GraphBLAS backend.
+
+The container runner reports Python coverage for `D4M` in the terminal.
+GitHub Actions also shows per-file and total coverage in the **Container tests**
+job summary.

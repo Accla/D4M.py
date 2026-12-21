@@ -44,4 +44,4 @@ RUN python -m pip install --upgrade pip \
     && python -m pip install --no-deps . \
     && python -c "import graphblas as gb; gb.Matrix.from_coo([0], [0], [1]); print(gb.backend)"
 
-CMD ["python", "-m", "pytest", "test/test_util.py", "test/test_assoc.py", "test/test_sparse.py"]
+CMD ["python", "-m", "pytest", "--cov=D4M", "--cov-report=term", "test/test_util.py", "test/test_assoc.py", "test/test_sparse.py"]
