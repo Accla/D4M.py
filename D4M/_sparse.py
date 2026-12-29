@@ -22,7 +22,9 @@ def _unsupported():
 if selected_splinalg_library == "python-graphblas":
     Sparse_Matrix = gb.Matrix
 elif selected_splinalg_library == "scipy.sparse":
-    Sparse_Matrix = Union[scisparse.coo_array, scisparse.csr_array, scisparse.csc_array, scisparse.sparray]
+    # COO, CSR and CSC arrays share this base class. Python 3.9 cannot
+    # use a typing.Union in the isinstance checks in Assoc.is_canonical.
+    Sparse_Matrix = scisparse.sparray
 else:
     _unsupported()
     Sparse_Matrix = None
@@ -72,7 +74,7 @@ def from_coo(row: np.ndarray,
         sparse_mat = gb.Matrix.from_coo(row, col, val, nrows=shape[0], ncols=shape[1], dtype=dtype)
     elif selected_splinalg_library == "scipy.sparse":
         sparse_mat = scisparse.coo_array((val, (row, col)), shape=shape, dtype=dtype)
-        sparse_mat = sparse_mat.tocsr().tocoo()
+        sparse_mat = coo_canonicalize(sparse_mat)
     else:
         sparse_mat = None
     return sparse_mat
@@ -416,6 +418,9 @@ def coo_canonicalize(sparse_mat: Sparse_Matrix, copy: bool = False) -> Sparse_Ma
             sparse_mat_can = sparse_mat
     elif selected_splinalg_library == "scipy.sparse":
         sparse_mat_can = sparse_mat.tocsr(copy=copy).tocoo()
+        # SciPy 1.13 leaves the canonical flag unset after the round trip.
+        # sum_duplicates skips work when the result is already canonical.
+        sparse_mat_can.sum_duplicates()
     else:
         sparse_mat_can = empty()
     return sparse_mat_can

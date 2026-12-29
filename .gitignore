@@ -2,6 +2,7 @@
 /D4M.egg-info
 /.idea
 /dist
+/uv.lock
 /venv
 /venv6
 /venv7
