@@ -26,6 +26,39 @@ D4M.py is written and tested to work with Python 3.6 through 3.9 . It makes use 
 
 ## Installation
 
+### Using uv (recommended)
+
+Install the [uv package manager](https://docs.astral.sh/uv/getting-started/installation/), then clone and bootstrap the project.
+
+```bash
+git clone https://github.com/Accla/D4M.py.git
+cd D4M.py
+uv sync --python 3.9
+```
+
+Run the test suite.
+
+```bash
+uv run python -m pytest -q test
+```
+
+Optionally, activate the virtual environment for interactive development.
+
+```bash
+source .venv/bin/activate
+```
+
+### Jupyter Notebook
+
+Install and launch
+
+```bash
+uv sync --group notebooks
+uv run --group notebooks jupyter notebook
+```
+
+### Using setup.py
+
 You can clone D4M.py and in the D4M directory run 
 ```
 python setup.py install
